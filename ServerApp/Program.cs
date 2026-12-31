@@ -1,5 +1,6 @@
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors();
+builder.Services.AddOutputCache();
 
 var app = builder.Build();
 
@@ -7,6 +8,7 @@ app.UseCors(policy =>
     policy.AllowAnyOrigin()
           .AllowAnyMethod()
           .AllowAnyHeader());
+app.UseOutputCache();
 
 app.MapGet("/api/productlist", () => new[]
 {
@@ -14,7 +16,8 @@ app.MapGet("/api/productlist", () => new[]
         new CategoryDto(101, "Electronics")),
     new ProductDto(2, "Headphones", 50.00m, 100,
         new CategoryDto(102, "Accessories"))
-});
+})
+.CacheOutput(policy => policy.Expire(TimeSpan.FromMinutes(1)));
 
 app.Run();
 
