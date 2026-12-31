@@ -3,32 +3,66 @@
 
 <h3>Product List</h3>
 
-<ul>
-    @if (products != null)
-    {
-        foreach (var product in products)
+@if (isLoading)
+{
+    <p>Loading products…</p>
+}
+else if (errorMessage is not null)
+{
+    <p role="alert">@errorMessage</p>
+}
+else if (products is { Length: 0 })
+{
+    <p>No products are available right now.</p>
+}
+else
+{
+    <ul>
+        @foreach (var product in products ?? [])
         {
             <li>@product.Name - $@product.Price</li>
         }
-    }
-    else
-    {
-        <li>loading</li>
-    }
-</ul>
+    </ul>
+}
 
 @code {
     private Product[]? products;
+    private string? errorMessage;
+    private bool isLoading = true;
 
     protected override async Task OnInitializedAsync()
     {
-        products = await Http.GetFromJsonAsync<Product[]>("/api/products");
+        try
+        {
+            products = await Http.GetFromJsonAsync<Product[]>("/api/products");
+
+            if (products is null || products.Any(product => product is null))
+            {
+                errorMessage = "We couldn’t load the product list. Please try again later.";
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "Loading products took too long. Please try again.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            errorMessage = "The product list couldn’t be read. Please try again later.";
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "We couldn’t load the product list. Please try again later.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 
     public class Product
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
         public double Price { get; set; }
         public int Stock { get; set; }
     }
