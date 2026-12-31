@@ -1,3 +1,5 @@
+//Suggested and producted by Copilot for keeping products in memory to avoid a lot of API calls
+
 using System.Linq;
 using System.Net.Http.Json;
 

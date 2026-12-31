@@ -1,3 +1,6 @@
+//Copilot helped with CORS error fix in Console, the nested category in JSON response and output caching
+
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors();
 builder.Services.AddOutputCache();
