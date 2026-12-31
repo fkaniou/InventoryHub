@@ -20,7 +20,7 @@ else
     <ul>
         @foreach (var product in products ?? [])
         {
-            <li>@product.Name - $@product.Price</li>
+            <li>@product.Name (@product.Category.Name) - $@product.Price</li>
         }
     </ul>
 }
@@ -36,7 +36,7 @@ else
         {
             products = await Http.GetFromJsonAsync<Product[]>("/api/productlist");
 
-            if (products is null || products.Any(product => product is null))
+            if (products is null || products.Any(product => product is null || product.Category is null))
             {
                 errorMessage = "We couldn’t load the product list. Please try again later.";
             }
@@ -63,7 +63,14 @@ else
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public double Price { get; set; }
+        public decimal Price { get; set; }
         public int Stock { get; set; }
+        public Category Category { get; set; } = new();
+    }
+
+    public class Category
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
     }
 }
