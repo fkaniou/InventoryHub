@@ -34,7 +34,7 @@ else
     {
         try
         {
-            products = await Http.GetFromJsonAsync<Product[]>("/api/products");
+            products = await Http.GetFromJsonAsync<Product[]>("/api/productlist");
 
             if (products is null || products.Any(product => product is null))
             {
